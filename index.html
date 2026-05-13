@@ -1,43 +1,262 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-		/>
 
-		<title>reveal.js</title>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<title>Synthetic Replacements for Human Survey Data? The Perils of LLMs</title>
 
-		<link rel="stylesheet" href="dist/reset.css" />
-		<link rel="stylesheet" href="dist/reveal.css" />
-		<link rel="stylesheet" href="dist/theme/black.css" />
+	<link rel="stylesheet" href="dist/reset.css" />
+	<link rel="stylesheet" href="dist/reveal.css" />
+	<link rel="stylesheet" href="dist/theme/serif.css" />
+	<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
 
-		<!-- Theme used for syntax highlighted code -->
-		<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
-	</head>
-	<body>
-		<div class="reveal">
-			<div class="slides">
-				<section>Slide 1</section>
-				<section>Slide 2</section>
-			</div>
+	<style>
+		.reveal {
+			font-size: 40px;
+		}
+
+		.reveal section img {
+			max-height: 50vh;
+			border-radius: 8px;
+		}
+
+		.small-text {
+			font-size: 0.7em;
+			color: #555;
+		}
+
+		.reveal h2,
+		.reveal h3 {
+			text-transform: none;
+		}
+
+		.reveal ul {
+			margin-top: 20px;
+		}
+
+		.reveal li {
+			margin-bottom: 15px;
+			font-size: 0.9em;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="reveal">
+		<div class="slides">
+
+			<!-- Part 1: Summary of the Paper -->
+			<section>
+				<h2 style="font-size: 4.8rem">Synthetic Replacements for Human Survey Data?</h2>
+				<p>A <span style="color: #c9aa20;">Toast</span> to the <span style="color: #b93a3a;">Roast</span> of
+					LLMs in Social Simulations</p>
+				<p><small style="font-style: italic">Based on the work of <strong>Bisbee et al. (2024)</strong></small>
+				</p>
+				<p><small>Peter Zhang</small></p>
+			</section>
+
+			<section>
+				<h3>The Core Question</h3>
+				<ul>
+					<li>Public opinion polling is <b style="color: #b93a3a;">increasingly expensive</b>. Can pretrained
+						Large Language Models (LLMs) act as substitutes, i.e., <em>"synthetic respondents"</em>?</li>
+					<li>Bisbee et al. (2024) investigates if ChatGPT can provide accurate Feeling Thermometer scores for
+						socio-political groups compared to ANES data.</li>
+				</ul>
+			</section>
+
+			<section>
+				<h3>A Superficial Match</h3>
+				<div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+					<ul style="flex: 1; font-size: 0.85em;">
+						<li>At the aggregate level, ChatGPT's average feeling thermometers match ANES.</li>
+						<li>The broad rank-ordering of groups is preserved.</li>
+						<li><strong style="color: #b93a3a;">Over-Confidence:</strong> LLMs exhibit significantly less
+							variation than human.</li>
+					</ul>
+					<img src="assets/images/llm_anes_thermo_comp.png" alt="Feeling Thermometer Comparison"
+						style="flex: 1; max-width: 55%; border-radius: 4px;">
+				</div>
+			</section>
+
+			<section>
+				<h3>The Perils: Statistical Mismatch</h3>
+				<div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+					<img src="assets/images/llm_anes_stat_estimates.png" alt="Statistical Estimates Comparison"
+						style="flex: 1; max-width: 55%; border-radius: 4px;">
+					<ul style="flex: 1; font-size: 0.85em;">
+						<li><strong style="color: #b93a3a;">Regression Mismatches:</strong> Conditional correlations
+							between
+							traits and opinions
+							differ substantially. Coefficients flipped signs in 32% of mismatched cases!</li>
+						<li><strong style="color: #b93a3a;">Temporal Drift:</strong> Closed-source models silently
+							updates.</li>
+					</ul>
+				</div>
+			</section>
+
+			<!-- Part 2: Adjacent Analysis -->
+			<section>
+				<h3 style="font-size: 1.2em"><span style="color: #b93a3a;">Extension Alert!</span> We're Going Deeper!
+				</h3>
+				<p style="margin-bottom: 20px; font-size: 0.8em;">Beyond feeling thermometers, what if we simulate ANES
+					on
+					<strong>substantive policy questions</strong>?
+				</p>
+				<div style="display: flex; align-items: center; justify-content: center; gap: 20px; text-align: left;">
+					<img src="assets/images/border.png" alt="Border Wall Policy Example"
+						style="max-width: 55%; margin: 0; border-radius: 4px; flex: 1.2;">
+					<div style="flex: 1; font-size: 0.7em;">
+						<p style="margin-bottom: 5px;"><strong>Domestic Issues:</strong></p>
+						<ul style="margin-top: 0;">
+							<li>Abortion</li>
+							<li>Border Wall</li>
+							<li>Transgender Bathroom</li>
+						</ul>
+						<p style="margin-bottom: 5px;"><strong>International Issues:</strong></p>
+						<ul style="margin-top: 0;">
+							<li>Ukraine Military Aid</li>
+							<li>Israel Military Aid</li>
+							<li>Gaza Humanitarian Aid</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+
+			<section>
+				<h3>Three Emulation Methods</h3>
+				<ul>
+					<li><strong>Sampled Response:</strong> Generating an answer directly across multiple
+						runs ($N=20$).</li>
+					<li><strong>Population Simulation:</strong> Asking the model to predict the population
+						distribution as percentages.</li>
+					<li><strong>Logprobs:</strong> Gathering logprobs from the OpenAI API:
+						<br>
+						$$ p(k) = \frac{e^{\ell_k}}{\sum_{j=1}^7 e^{\ell_j}} $$
+					</li>
+				</ul>
+			</section>
+
+			<section>
+				<h3 style="font-size: 1.3em">Good News: Rank-Order Preserved</h3>
+				<img style="max-width: 70%;" src="assets/images/expected_support_comparison.png"
+					alt="Expected Support Comparison">
+				<p class="small-text" style="margin-top: 0">LLMs accurately emulate the ideological gradients (Liberal
+					to Conservative) across
+					various domestic and foreign policies <strong>(Pearson r > 0.6)</strong>.</p>
+			</section>
+
+			<section>
+				<h3 style="font-size: 1.3em">Bad News: Distributional Collapse</h3>
+				<img src="assets/images/anes_plus_simulation_bubbleplot_grid.png" alt="Bubble Plot Grid">
+				<p class="small-text" style="margin-top: 0">The LLM responses sharply
+					reduces human variance.</p>
+			</section>
+
+			<section>
+				<h3>Resonance with Bisbee et al.</h3>
+				<ul>
+					<li>The results solidify the previously presented concerns.</li>
+					<li>In single-agent digital double simulations, LLMs are <strong
+							style="color: #b93a3a;">structurally
+							overconfident</strong>.</li>
+					<li>They capture "relative" opinion well but severely underestimate the true entropy and
+						heterogeneity of human populations.</li>
+				</ul>
+			</section>
+
+			<!-- Part 3: Sim World Experiment -->
+			<section>
+				<h3 style="font-size: 1.2em"><span style="color: #b93a3a;">Looking out of the window...</span> <br> The
+					Emergence
+					Problem
+				</h3>
+				<p style="font-size: 0.9em">If LLM synthetic individuals are biased and lack variance, does this
+					completely ruin complex systems
+					research where we care about <strong>emergent macro-behaviors</strong>?</p>
+			</section>
+
+			<section>
+				<h3>Agent-Based Modeling Setup</h3>
+				<p>We simulated a ground truth election:</p>
+				<ul>
+					<li>Agents possess traits $T_i \sim \mathcal{N}(\mu, \sigma^2)$.</li>
+					<li>True linear voting behavior: $V_i = \mathbb{I}(T_i \cdot b + \epsilon_i > 0)$.</li>
+					<li><strong>LLM Simulation flaws</strong> modeled mathematically:
+						<ul>
+							<li>Reasoning errors (Hallucinations): $\delta_b \sim \mathcal{N}(0, \sigma^2_{reasoning})$
+							</li>
+							<li>Stochastic generation variance: scaled noise $m_{noise}$</li>
+						</ul>
+					</li>
+				</ul>
+			</section>
+
+			<section>
+				<h3>Does Agent Population Size Matter?</h3>
+				<p>We tracked how much the macro-level outcome shifted under extreme perturbations, exponentially
+					varying the population $N$ from 10 to 10,000.</p>
+			</section>
+
+			<section>
+				<h3>Vulnerability at Small Scale</h3>
+				<img src="assets/images/simulation_agents_shift.png" alt="Shift vs Agent Size">
+				<p class="small-text">At $N \ll 100$, small logical hallucinations cause chaotic swings in the
+					macro-level vote share.</p>
+			</section>
+
+			<section>
+				<h3>Election Flips Disappear at Scale</h3>
+				<img src="assets/images/simulation_agents_flip.png" alt="Flip vs Agent Size">
+				<p class="small-text">The probability of the entire outcome flipping vanishes as we cross the $1,000$
+					agent threshold.</p>
+			</section>
+
+			<section>
+				<h3>The Verdict at $N = 10,000$</h3>
+				<img src="assets/images/simulation_heatmap.png" alt="Robustness Heatmap">
+				<p class="small-text">At scale, even extreme LLM reasoning errors ($\sigma > 1.0$) result in negligible
+					shifts. Micro-level errors reliably average out!</p>
+			</section>
+
+			<section>
+				<h3>Implications for Complex Systems</h3>
+				<ul>
+					<li><strong>Micro-Flaws Do Not Guarantee Macro-Failure.</strong></li>
+					<li>A large, normally-distributed population of LLM agents will statistically absorb and neutralize
+						individual hallucinations.</li>
+					<li><strong>Scale is a Buffer for Quality.</strong> You don't necessarily need a flawless,
+						zero-hallucination model to capture accurate macro-phenomena.</li>
+				</ul>
+			</section>
+
+			<section>
+				<h3>Final Conclusion</h3>
+				<ul>
+					<li>Using LLMs to replace a single human survey respondent or run a 10-person focus group is
+						mathematically hazardous.</li>
+					<li>However, for massive Agent-Based Models ($N \geq 1,000$), the Law of Large Numbers stabilizes
+						the system.</li>
+					<li>LLMs remain powerful, robust engines for emergent simulations, provided they are applied with
+						statistical rigor.</li>
+				</ul>
+			</section>
+
 		</div>
+	</div>
 
-		<script src="dist/reveal.js"></script>
-		<script src="dist/plugin/notes.js"></script>
-		<script src="dist/plugin/markdown.js"></script>
-		<script src="dist/plugin/highlight.js"></script>
-		<script>
-			// More info about initialization & config:
-			// - https://revealjs.com/initialization/
-			// - https://revealjs.com/config/
-			Reveal.initialize({
-				hash: true,
+	<script src="dist/reveal.js"></script>
+	<script src="dist/plugin/notes.js"></script>
+	<script src="dist/plugin/markdown.js"></script>
+	<script src="dist/plugin/highlight.js"></script>
+	<script src="dist/plugin/math.js"></script>
+	<script>
+		Reveal.initialize({
+			hash: true,
+			plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealMath.KaTeX],
+		});
+	</script>
+</body>
 
-				// Learn about plugins: https://revealjs.com/plugins/
-				plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
-			});
-		</script>
-	</body>
 </html>
