@@ -13,7 +13,11 @@
 
 	<style>
 		.reveal {
-			font-size: 40px;
+			font-size: 48px;
+		}
+
+		html.reveal-print .reveal .slides section {
+			padding: 0px 200px !important;
 		}
 
 		.reveal section img {
@@ -149,7 +153,8 @@
 
 			<section>
 				<h3 style="font-size: 1.3em">Bad News: Distributional Collapse</h3>
-				<img src="assets/images/anes_plus_simulation_bubbleplot_grid.png" alt="Bubble Plot Grid">
+				<img style="max-width: 100%;" src="assets/images/anes_plus_simulation_bubbleplot_grid.png"
+					alt="Bubble Plot Grid">
 				<p class="small-text" style="margin-top: 0">The LLM responses sharply
 					reduces human variance.</p>
 			</section>
@@ -209,9 +214,7 @@
 
 			<section>
 				<h3>Vulnerability Down with Scale</h3>
-				<img src="assets/images/simulation_agents_shift.png" alt="Shift vs Agent Size">
-				<p class="small-text">At $N \ll 100$, small logical hallucinations cause chaotic swings in the
-					macro-level vote share.</p>
+				<img style="max-width: 100%;" src="assets/images/simulation_agents_shift.png" alt="Shift vs Agent Size">
 			</section>
 
 			<section>
@@ -270,6 +273,8 @@
 	<script>
 		Reveal.initialize({
 			hash: true,
+			width: 1600,
+			height: 900,
 			plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealMath.KaTeX],
 		});
 	</script>
