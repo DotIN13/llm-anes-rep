@@ -179,68 +179,84 @@
 
 			<section>
 				<h3>Agent-Based Modeling Setup</h3>
-				<p>We simulated a ground truth election:</p>
-				<ul>
-					<li>Agents possess traits $T_i \sim \mathcal{N}(\mu, \sigma^2)$.</li>
-					<li>True linear voting behavior: $V_i = \mathbb{I}(T_i \cdot b + \epsilon_i > 0)$.</li>
-					<li><strong>LLM Simulation flaws</strong> modeled mathematically:
+				<p>We simulate a US presidential election:</p>
+				<ul style="font-size: 0.9em;">
+					<li>Agents possess 6 traits $T$, e.g., age, gender, education, occupation, ethnicity, religious
+						beliefs
+						(Gao et al. 2022).
+					</li>
+					<li>Voting preference: $V = T \cdot \beta + \epsilon$, <br> where
+						$\beta \sim \mathcal{N}(\mu_{\beta},\sigma_{\beta}^2)$ and $\epsilon \sim \mathcal{N}(0,
+						\sigma_{\epsilon}^2)$.
+					</li>
+					<li><strong>LLM Simulation flaws</strong> modeled as:
 						<ul>
-							<li>Reasoning errors (Hallucinations): $\delta_b \sim \mathcal{N}(0, \sigma^2_{reasoning})$
+							<li>Model Bias: $\beta' = \beta + \Delta_\beta$, where $\Delta_\beta \sim
+								\mathcal{N}(0, (k \cdot \sigma_{\beta})^2)$
 							</li>
-							<li>Stochastic generation variance: scaled noise $m_{noise}$</li>
+							<li>Variance Shrinkage: $\epsilon' \sim \mathcal{N}(0, (m \cdot \sigma_{\epsilon})^2)$</li>
 						</ul>
 					</li>
 				</ul>
 			</section>
 
 			<section>
-				<h3>Does Agent Population Size Matter?</h3>
-				<p>We tracked how much the macro-level outcome shifted under extreme perturbations, exponentially
-					varying the population $N$ from 10 to 10,000.</p>
+				<h3>Does Population Size Stabilize the System?</h3>
+				<p>We exponentially
+					vary the population $N$ from 10 to 10,000, while also varying $m \in [0, 2]$ and $k \in [0, 2]$, and
+					track the absolute shift between the perturbed and baseline outcomes.</p>
 			</section>
 
 			<section>
-				<h3>Vulnerability at Small Scale</h3>
+				<h3>Vulnerability Down with Scale</h3>
 				<img src="assets/images/simulation_agents_shift.png" alt="Shift vs Agent Size">
 				<p class="small-text">At $N \ll 100$, small logical hallucinations cause chaotic swings in the
 					macro-level vote share.</p>
 			</section>
 
 			<section>
-				<h3>Election Flips Disappear at Scale</h3>
-				<img src="assets/images/simulation_agents_flip.png" alt="Flip vs Agent Size">
-				<p class="small-text">The probability of the entire outcome flipping vanishes as we cross the $1,000$
-					agent threshold.</p>
+				<h3>At $N = 10,000$</h3>
+				<div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+					<figure style="margin: 0; flex: 1;">
+						<img style="max-width: 100%; border-radius: 4px; margin: 0;"
+							src="assets/images/simulation_heatmap.png" alt="Robustness Heatmap">
+					</figure>
+					<figure style="margin: 0; flex: 1;">
+						<img style="max-width: 100%; border-radius: 4px; margin: 0;"
+							src="assets/images/simulation_flip_heatmap.png" alt="Flip Heatmap">
+					</figure>
+				</div>
+				<p class="small-text" style="margin-top: 10px;">At scale, we are seeing a low expected shift and a low
+					probability of outcome flip when we have a small perturbation to the system. </p>
 			</section>
 
 			<section>
-				<h3>The Verdict at $N = 10,000$</h3>
-				<img src="assets/images/simulation_heatmap.png" alt="Robustness Heatmap">
-				<p class="small-text">At scale, even extreme LLM reasoning errors ($\sigma > 1.0$) result in negligible
-					shifts. Micro-level errors reliably average out!</p>
-			</section>
-
-			<section>
-				<h3>Implications for Complex Systems</h3>
+				<h3 style="font-size: 1.2em">Implications for Complex AI Simulations</h3>
 				<ul>
-					<li><strong>Micro-Flaws Do Not Guarantee Macro-Failure.</strong></li>
-					<li>A large, normally-distributed population of LLM agents will statistically absorb and neutralize
+					<li>A large population of LLM agents could absorb and neutralize
 						individual hallucinations.</li>
-					<li><strong>Scale is a Buffer for Quality.</strong> You don't necessarily need a flawless,
-						zero-hallucination model to capture accurate macro-phenomena.</li>
+					<li><strong style="color: #b93a3a;">Disclaimer:</strong> Of course, this toy example is conditional
+						on
+						the normal assumption of the response
+						error, and
+						real world systems can be much more complicated.</li>
 				</ul>
 			</section>
 
 			<section>
-				<h3>Final Conclusion</h3>
-				<ul>
-					<li>Using LLMs to replace a single human survey respondent or run a 10-person focus group is
-						mathematically hazardous.</li>
-					<li>However, for massive Agent-Based Models ($N \geq 1,000$), the Law of Large Numbers stabilizes
-						the system.</li>
-					<li>LLMs remain powerful, robust engines for emergent simulations, provided they are applied with
-						statistical rigor.</li>
-				</ul>
+				<h3>Discussion Questions</h3>
+				<ol style="font-size: 0.85em; text-align: left;">
+					<li style="margin-bottom: 15px;"><strong>On the Paper:</strong> Do you find these results
+						convincing? Do you think the collapse to the mean is a feature not a bug (e.g., are we simply
+						not giving enough conditioning to probe the distribution)?</li>
+					<li style="margin-bottom: 15px;"><strong>On Optimizations:</strong> What do you think a successful
+						simulation is? Since a model can only give you one answer at a time, should we optimize for
+						next-distribution prediction instead?</li>
+					<li style="margin-bottom: 15px;"><strong>On Simulations:</strong> What do you think will happen if
+						we put the actual multi-LLM voting simulation into action? A mode collapse, or a genuine
+						replication of human behavior?</li>
+					<li><strong>(Poll)</strong> Do you think we can have true digital doubles by 2030?</li>
+				</ol>
 			</section>
 
 		</div>
